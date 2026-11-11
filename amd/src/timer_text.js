@@ -20,61 +20,60 @@
  * @copyright 2020 University of Valladolid, Spain
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['jquery'], function($) {
-    /**
-     * Display a duration using the two largest nonzero units.
-     *
-     * @param {Number} seconds Remaining seconds.
-     * @param {Object} strings Translated labels.
-     * @returns {String} Human readable duration.
-     */
-    function formatDuration(seconds, strings) {
-        var units = [
-            [86400, 'day', 'days'],
-            [3600, 'hour', 'hours'],
-            [60, 'minute', 'minutes'],
-            [1, 'second', 'seconds']
-        ];
-        var parts = [];
-        units.forEach(function(unit) {
-            var count = Math.floor(seconds / unit[0]);
-            if (count > 0 && parts.length < 2) {
-                parts.push(count + ' ' + strings[count === 1 ? unit[1] : unit[2]]);
-                seconds -= count * unit[0];
-            }
-        });
-        return parts.join(' ');
+import $ from 'jquery';
+
+/**
+ * Display a duration using the two largest nonzero units.
+ *
+ * @param {Number} seconds Remaining seconds.
+ * @param {Object} strings Translated labels.
+ * @returns {String} Human readable duration.
+ */
+const formatDuration = (seconds, strings) => {
+    const units = [
+        [86400, 'day', 'days'],
+        [3600, 'hour', 'hours'],
+        [60, 'minute', 'minutes'],
+        [1, 'second', 'seconds'],
+    ];
+    const parts = [];
+    units.forEach((unit) => {
+        const count = Math.floor(seconds / unit[0]);
+        if (count > 0 && parts.length < 2) {
+            parts.push(count + ' ' + strings[count === 1 ? unit[1] : unit[2]]);
+            seconds -= count * unit[0];
+        }
+    });
+    return parts.join(' ');
+};
+
+/**
+ * Start the countdown and reload when the server should allow entry.
+ *
+ * @param {String} selector Container selector.
+ * @param {Number} delayms Time remaining in milliseconds.
+ * @param {Object} strings Translated labels.
+ */
+export const init = (selector, delayms, strings) => {
+    const container = $(selector);
+    if (!container.length || $('#delayednotification').length) {
+        return;
     }
 
-    return {
-        /**
-         * Start the countdown and reload when the server should allow entry.
-         *
-         * @param {String} selector Container selector.
-         * @param {Number} delayms Time remaining in milliseconds.
-         * @param {Object} strings Translated labels.
-         */
-        init: function(selector, delayms, strings) {
-            var container = $(selector);
-            if (!container.length || $('#delayednotification').length) {
-                return;
-            }
-            var message = $('<p>', {id: 'delayednotification', 'class': 'delayednotification'});
-            container.prepend(message);
-            var deadline = Date.now() + Math.max(0, delayms);
-            var interval;
-            var update = function() {
-                var remaining = Math.ceil((deadline - Date.now()) / 1000);
-                if (remaining <= 0) {
-                    clearInterval(interval);
-                    window.location.reload();
-                    return;
-                }
-                message.text(strings.quizwillstartinabout + ' ' +
-                    formatDuration(remaining, strings) + ' ' + strings.pleasewait);
-            };
-            interval = setInterval(update, 1000);
-            update();
+    const message = $('<p>', {id: 'delayednotification', 'class': 'delayednotification'});
+    container.prepend(message);
+    const deadline = Date.now() + Math.max(0, delayms);
+    let interval;
+    const update = () => {
+        const remaining = Math.ceil((deadline - Date.now()) / 1000);
+        if (remaining <= 0) {
+            clearInterval(interval);
+            window.location.reload();
+            return;
         }
+        message.text(strings.quizwillstartinabout + ' '
+            + formatDuration(remaining, strings) + ' ' + strings.pleasewait);
     };
-});
+    interval = setInterval(update, 1000);
+    update();
+};

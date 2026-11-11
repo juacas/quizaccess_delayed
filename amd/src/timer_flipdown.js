@@ -20,43 +20,42 @@
  * @copyright 2020 University of Valladolid, Spain
  * @license http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-define(['jquery'], function($) {
-    return {
-        /**
-         * Start the countdown and reload when the server should allow entry.
-         *
-         * @param {String} selector Container selector.
-         * @param {Number} delayms Time remaining in milliseconds.
-         * @param {Object} strings Translated labels.
-         * @param {String} scripturl Absolute URL of the FlipDown library.
-         */
-        init: function(selector, delayms, strings, scripturl) {
-            var container = $(selector);
-            if (!container.length || $('#delayednotification').length) {
-                return;
-            }
-            var deadline = Date.now() + Math.max(0, delayms);
-            var notification = $('<div>', {id: 'delayednotification', 'class': 'delayednotification'});
-            notification.append($('<p>').text(strings.quizwillstartinabout));
-            notification.append($('<div>', {id: 'flipdown', 'class': 'flipdown'}));
-            notification.append($('<p>').text(strings.pleasewait));
-            container.prepend(notification);
+import $ from 'jquery';
 
-            // Reload independently of the animation, including when its script cannot load.
-            var reload = function() {
-                if (Date.now() >= deadline) {
-                    window.location.reload();
-                } else {
-                    setTimeout(reload, Math.min(60000, deadline - Date.now()));
-                }
-            };
-            setTimeout(reload, Math.min(60000, Math.max(0, delayms)));
-            $.getScript(scripturl).done(function() {
-                new window.FlipDown(Math.ceil(deadline / 1000), {
-                    theme: 'dark',
-                    headings: ['', '', '', '']
-                }).start();
-            });
+/**
+ * Start the countdown and reload when the server should allow entry.
+ *
+ * @param {String} selector Container selector.
+ * @param {Number} delayms Time remaining in milliseconds.
+ * @param {Object} strings Translated labels.
+ * @param {String} scripturl Absolute URL of the FlipDown library.
+ */
+export const init = (selector, delayms, strings, scripturl) => {
+    const container = $(selector);
+    if (!container.length || $('#delayednotification').length) {
+        return;
+    }
+
+    const deadline = Date.now() + Math.max(0, delayms);
+    const notification = $('<div>', {id: 'delayednotification', 'class': 'delayednotification'});
+    notification.append($('<p>').text(strings.quizwillstartinabout));
+    notification.append($('<div>', {id: 'flipdown', 'class': 'flipdown'}));
+    notification.append($('<p>').text(strings.pleasewait));
+    container.prepend(notification);
+
+    // Reload independently of the animation, including when its script cannot load.
+    const reload = () => {
+        if (Date.now() >= deadline) {
+            window.location.reload();
+        } else {
+            setTimeout(reload, Math.min(60000, deadline - Date.now()));
         }
     };
-});
+    setTimeout(reload, Math.min(60000, Math.max(0, delayms)));
+    $.getScript(scripturl).done(() => {
+        new window.FlipDown(Math.ceil(deadline / 1000), {
+            theme: 'dark',
+            headings: ['', '', '', ''],
+        }).start();
+    });
+};

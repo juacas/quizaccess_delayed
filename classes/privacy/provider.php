@@ -18,7 +18,7 @@
  * Privacy Subsystem implementation for quizaccess_delayed.
  *
  * @package    quizaccess_delayed
- * @copyright  2020 Juan Pablo de Castro <jpdecastro@tel.uva.es>
+ * @copyright  2020 Juan Pablo de Castro <juanpablo.decastro@uva.es>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
@@ -27,7 +27,7 @@ namespace quizaccess_delayed\privacy;
 /**
  * Privacy Subsystem for quizaccess_delayed implementing null_provider.
  *
- * @copyright  2020 Juan Pablo de Castro <jpdecastro@tel.uva.es>
+ * @copyright  2020 Juan Pablo de Castro <juanpablo.decastro@uva.es>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class provider implements \core_privacy\local\metadata\null_provider {
