@@ -3,6 +3,12 @@
     "description": "Entry to quiz attempt with random delay – quiz access rule plugin for Moodle (quizaccess_delayed).",
     "type": "moodle-quizaccess",
     "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Juan Pablo de Castro",
+            "homepage": "https://github.com/juacas"
+        }
+    ],
     "keywords": [
         "moodle",
         "moodle-plugin",
