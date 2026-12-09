@@ -3,3 +3,5 @@
 *.code-workspace
 *.bak
 amd/build/*.map
+/composer.lock
+/vendor
