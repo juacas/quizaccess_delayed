@@ -71,6 +71,18 @@ The time alloted is considered too tight if
 4) Complete the installation by clicking on “Upgrade Moodle database now”,click on continue after the success
 notification appears on the page.
 
+### Installation via Composer (Moodle 5.2+)
+
+On a Composer-managed Moodle site:
+```
+composer require moodle/composer-installer
+composer require juacas/moodle-quizaccess_delayed
+```
+
+The plugin is installed into `mod/quiz/accessrule/delayed`. Then visit
+Site administration > Notifications (or run `admin/cli/upgrade.php`)
+to complete the installation.
+
 ## Building the AMD modules
 
 From the Moodle root, run:
