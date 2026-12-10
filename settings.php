@@ -23,10 +23,10 @@
  * @copyright 2020 University of Valladolid, Spain
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-defined ( 'MOODLE_INTERNAL' ) || die ();
+defined('MOODLE_INTERNAL') || die();
 
 if ($hassiteconfig) {
-
+    /** @var admin_settingpage $settings */
     $settings->add(new admin_setting_configcheckbox(
         'quizaccess_delayed/enabled',
         new lang_string('quizaccess_delayed_enabled', 'quizaccess_delayed'),
@@ -49,23 +49,36 @@ if ($hassiteconfig) {
         1
     ));
 
+    /** @var mixed[] $vals Set of values that increases by 1 from 1 to 10, by 5 from 10 to 100 and by 50 from 100 to 1000. */ // phpcs:ignore
     $vals = [];
-    foreach( range(1,100) as $val) {
-        $vals[$val] =$val;
+    $vals = array_merge($vals, range(1, 10));
+    $vals = array_merge($vals, range(15, 100, 5));
+    $vals = array_merge($vals, range(150, 1000, 50));
+    $options = [];
+    foreach ($vals as $val) {
+        $options[$val] = $val;
     }
+
     $settings->add(new admin_setting_configselect(
         'quizaccess_delayed/startrate',
         new lang_string('quizaccess_delayed_startrate', 'quizaccess_delayed'),
-        '',
+        new lang_string('quizaccess_delayed_startrate_desc', 'quizaccess_delayed'),
         '25',
-        $vals
+        $options
+    ));
+    // Checkbox to choose site-wide student count or only per quiz.
+    $settings->add(new admin_setting_configcheckbox(
+        'quizaccess_delayed/sitewidecount',
+        new lang_string('quizaccess_delayed_sitewidecount', 'quizaccess_delayed'),
+        new lang_string('quizaccess_delayed_sitewidecount_desc', 'quizaccess_delayed'),
+        0
     ));
     $settings->add(new admin_setting_configselect(
         'quizaccess_delayed/maxdelay',
         new lang_string('quizaccess_delayed_maxdelay', 'quizaccess_delayed'),
-        '',
+        new lang_string('quizaccess_delayed_maxdelay_desc', 'quizaccess_delayed'),
         '10',
-        $vals
+        $options
     ));
     $vals = [0 => get_string('none')];
     foreach (range(10, 100, 10) as $val) {
@@ -74,7 +87,7 @@ if ($hassiteconfig) {
     $settings->add(new admin_setting_configselect(
         'quizaccess_delayed/timelimitpercent',
         new lang_string('quizaccess_delayed_timelimitpercent', 'quizaccess_delayed'),
-        '',
+        new lang_string('quizaccess_delayed_timelimitpercent_desc', 'quizaccess_delayed'),
         '10',
         $vals
     ));
@@ -85,7 +98,7 @@ if ($hassiteconfig) {
         'flipdown',
         [
             'flipdown' => new lang_string('flipdowncounter', 'quizaccess_delayed'),
-            'text' => new lang_string('plaintextcounter', 'quizaccess_delayed')
+            'text' => new lang_string('plaintextcounter', 'quizaccess_delayed'),
             ]
     ));
     // Show the teacher a warning in some circunstances.
@@ -113,5 +126,4 @@ if ($hassiteconfig) {
         '60',
         '8'
     ));
-
 }

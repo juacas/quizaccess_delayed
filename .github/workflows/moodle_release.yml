@@ -1,0 +1,112 @@
+#
+# Whenever a new tag starting with "v" is pushed, add the tagged version
+# to the Moodle Plugins directory at https://moodle.org/plugins
+#
+# revision: 2021070201
+#
+name: Releasing in the Plugins directory
+
+on:
+  push:
+    tags:
+      - v*
+
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to be released'
+        required: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+jobs:
+  validate-release:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Validate Composer metadata
+        run: composer validate --strict --no-check-lock
+
+      - name: Check release version against tag
+        id: release
+        env:
+          TAG_INPUT: ${{ github.event.inputs.tag }}
+        run: |
+          if [[ -n "$TAG_INPUT" ]]; then
+            TAGNAME="$TAG_INPUT"
+          elif [[ $GITHUB_REF = refs/tags/* ]]; then
+            TAGNAME="${GITHUB_REF##*/}"
+          fi
+
+          if [[ -z "$TAGNAME" ]]; then
+            echo "No tag name has been provided!"
+            exit 1
+          fi
+
+          if ! git show-ref --verify --quiet "refs/tags/${TAGNAME}"; then
+            echo "Tag ${TAGNAME} does not exist in the repository."
+            exit 1
+          fi
+
+          TAGCOMMIT=$(git rev-list -n 1 "$TAGNAME")
+          if [[ $(git rev-parse HEAD) != "$TAGCOMMIT" ]]; then
+            echo "The checked-out commit does not match tag ${TAGNAME}."
+            exit 1
+          fi
+
+          RELEASE=$(php -r '
+              define("MOODLE_INTERNAL", true);
+              define("MATURITY_ALPHA", 50);
+              define("MATURITY_BETA", 100);
+              define("MATURITY_RC", 150);
+              define("MATURITY_STABLE", 200);
+              $plugin = new stdClass();
+              require "version.php";
+              echo $plugin->release;
+          ')
+          EXPECTEDTAG="v${RELEASE}"
+          if [[ "$TAGNAME" != "$EXPECTEDTAG" ]]; then
+            echo "Tag ${TAGNAME} does not match version.php release ${RELEASE}; expected ${EXPECTEDTAG}."
+            exit 1
+          fi
+
+          echo "tag=${TAGNAME}" >> "$GITHUB_OUTPUT"
+
+  release-at-moodle-org:
+    needs: validate-release
+    runs-on: ubuntu-latest
+    env:
+      PLUGIN: quizaccess_delayed
+      ENDPOINT: https://moodle.org/webservice/rest/server.php
+      FUNCTION: local_plugins_add_version
+      TAGNAME: ${{ needs.validate-release.outputs.tag }}
+      TOKEN: ${{ secrets.MOODLE_ORG_TOKEN }}
+
+    steps:
+      - name: Publish plugin version
+        run: |
+          ZIPURL="https://api.github.com/repos/${{ github.repository }}/zipball/${TAGNAME}"
+          RESPONSE=$(curl --fail --silent --show-error "$ENDPOINT" --data-urlencode "wstoken=${TOKEN}" \
+                                         --data-urlencode "wsfunction=${FUNCTION}" \
+                                         --data-urlencode "moodlewsrestformat=json" \
+                                         --data-urlencode "frankenstyle=${PLUGIN}" \
+                                         --data-urlencode "zipurl=${ZIPURL}" \
+                                         --data-urlencode "vcssystem=git" \
+                                         --data-urlencode "vcsrepositoryurl=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+                                         --data-urlencode "vcstag=${TAGNAME}" \
+                                         --data-urlencode "changelogurl=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commits/${TAGNAME}" \
+                                         --data-urlencode "altdownloadurl=${ZIPURL}")
+          jq --exit-status '.id' <<< "$RESPONSE" > /dev/null
