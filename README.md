@@ -74,14 +74,40 @@ notification appears on the page.
 ### Installation via Composer (Moodle 5.2+)
 
 On a Composer-managed Moodle site:
-```
-composer require moodle/composer-installer
+
+```sh
 composer require juacas/moodle-quizaccess_delayed
 ```
 
-The plugin is installed into `mod/quiz/accessrule/delayed`. Then visit
+This also installs `moodle/composer-installer`, which places the plugin in
+`mod/quiz/accessrule/delayed`. Then visit
 Site administration > Notifications (or run `admin/cli/upgrade.php`)
 to complete the installation.
+
+### Publishing releases to Packagist
+
+After `composer.json` is available on the public default branch, submit the
+repository once at https://packagist.org/packages/submit. Sign in to Packagist
+with GitHub, grant the Packagist application access to this repository, and
+check the Packagist package list to confirm that automatic synchronization is
+enabled. If necessary, run the account synchronization again from the
+Packagist profile.
+
+The Packagist GitHub webhook processes every push, including release tags. No
+Packagist credentials are required by the GitHub Actions workflow. When a
+`v*` tag is pushed, `.github/workflows/moodle_release.yml` independently checks
+that the tag is exactly `v` plus `$plugin->release`, validates `composer.json`,
+and publishes the same tag to the Moodle Plugins directory. Packagist obtains
+the package version from that Git tag, so `composer.json` intentionally has no
+`version` field to maintain.
+
+If the Packagist GitHub application cannot be authorized, create a repository
+webhook manually in GitHub with these settings:
+
+- Payload URL: `https://packagist.org/api/github?username=PACKAGIST_USERNAME`
+- Content type: `application/json`
+- Secret: the Packagist API token
+- Event: `push` only
 
 ## Building the AMD modules
 
